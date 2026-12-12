@@ -3,8 +3,9 @@
 // The one-step installers install the main branch of the GitHub repository, so the version
 // in package.json on that branch is the newest one a user can get. While the check is on
 // (config.updateCheck, on by default), the daemon reads that file at most once a day and
-// keeps the answer in update.json. The request is a plain GET of a public file; nothing of
-// the user is sent. Only three things are taken from the answer: the version (in the form
+// keeps the answer in update.json. Two plain GETs of public data are made, and nothing of the
+// user is sent: the GitHub API names the commit the main branch is at, and package.json is
+// read at that commit. Only three things are taken from the answer: the version (in the form
 // 1.2.3), engines.node and agyPlus.loginItem. The command that the page and `status` show is
 // written here, not taken from it.
 //
@@ -21,6 +22,15 @@ import { writeFileAtomic } from './run.mjs';
 export const REPOSITORY = 'prefusify/agy-plus';
 const RAW = `https://raw.githubusercontent.com/${REPOSITORY}/main`;
 export const LATEST_URL = `${RAW}/package.json`;
+/**
+ * The commit of the main branch. A file under the branch name on raw.githubusercontent.com
+ * comes from a cache that can be old for minutes after a release: on 2026-12-12 "Check now"
+ * still got 0.4.0 more than 5 minutes after 0.5.0 was pushed, also with a query string added.
+ * The file under a commit never changes, so no cache can make it old.
+ */
+export const HEAD_URL = `https://api.github.com/repos/${REPOSITORY}/commits/main`;
+/** A file of the repository as it is at `commit`. */
+export const fileAtCommit = (commit, name) => `https://raw.githubusercontent.com/${REPOSITORY}/${commit}/${name}`;
 /** The archive of the main branch: what the one-step installers download, and the update button too. */
 export const ARCHIVE_URL = `https://github.com/${REPOSITORY}/archive/refs/heads/main.tar.gz`;
 export const CHANGELOG_URL = `https://github.com/${REPOSITORY}/blob/main/CHANGELOG.md`;
@@ -31,7 +41,9 @@ export const CHANGELOG_URL = `https://github.com/${REPOSITORY}/blob/main/CHANGEL
  */
 export function updateSource(env = process.env) {
   const from = String(env.AGY_PLUS_UPDATE_FROM || '').replace(/\/+$/, '');
-  return from ? { latest: `${from}/package.json`, archive: `${from}/main.tar.gz` } : { latest: LATEST_URL, archive: ARCHIVE_URL };
+  return from
+    ? { latest: `${from}/package.json`, archive: `${from}/main.tar.gz`, head: null }
+    : { latest: LATEST_URL, archive: ARCHIVE_URL, head: HEAD_URL };
 }
 
 const MAX_BYTES = 64 * 1024;
@@ -98,16 +110,8 @@ function reasonOf(err) {
   return typeof code === 'string' && !message.includes(code) ? `${message} (${code})` : message;
 }
 
-/**
- * package.json on the main branch, as far as it is used: { version, engines: { node },
- * agyPlus: { loginItem } }. Rejects when the answer has no version number.
- */
-export async function fetchLatestVersion({ url = updateSource().latest, fetchImpl = globalThis.fetch, timeoutMs = 30_000, maxBytes = MAX_BYTES } = {}) {
-  const res = await fetchImpl(url, {
-    signal: AbortSignal.timeout(timeoutMs),
-    headers: { accept: 'application/json, text/plain', 'user-agent': 'agy-plus' },
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+/** The body of an answer, at most `maxBytes`. */
+async function readBody(res, maxBytes) {
   const chunks = [];
   let size = 0;
   for await (const chunk of res.body ?? []) {
@@ -115,9 +119,46 @@ export async function fetchLatestVersion({ url = updateSource().latest, fetchImp
     if (size > maxBytes) throw new Error('the answer is too large');
     chunks.push(chunk);
   }
+  return Buffer.concat(chunks);
+}
+
+/** The commit the main branch is at, or null when the API does not tell (a limit of requests, a blocked host). */
+async function headCommit(url, { fetchImpl, timeoutMs }) {
+  try {
+    const res = await fetchImpl(url, {
+      signal: AbortSignal.timeout(timeoutMs),
+      headers: { accept: 'application/vnd.github.sha', 'user-agent': 'agy-plus' },
+    });
+    if (!res.ok) return null;
+    const commit = (await readBody(res, 1024)).toString('utf8').trim();
+    return /^[0-9a-f]{40}$/.test(commit) ? commit : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * package.json on the main branch, as far as it is used: { version, engines: { node },
+ * agyPlus: { loginItem } }. Rejects when the answer has no version number. It is read at the
+ * commit that `head` names; when that cannot be asked, under the branch name (`url`).
+ */
+export async function fetchLatestVersion({
+  url = updateSource().latest,
+  head = updateSource().head,
+  fetchImpl = globalThis.fetch,
+  timeoutMs = 30_000,
+  maxBytes = MAX_BYTES,
+} = {}) {
+  const commit = head ? await headCommit(head, { fetchImpl, timeoutMs }) : null;
+  const res = await fetchImpl(commit ? fileAtCommit(commit, 'package.json') : url, {
+    signal: AbortSignal.timeout(timeoutMs),
+    headers: { accept: 'application/json, text/plain', 'user-agent': 'agy-plus' },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const body = await readBody(res, maxBytes);
   let manifest;
   try {
-    manifest = manifestOf(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+    manifest = manifestOf(JSON.parse(body.toString('utf8')));
   } catch {
     throw new Error('the answer is not JSON');
   }

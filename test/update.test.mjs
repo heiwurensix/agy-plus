@@ -5,9 +5,11 @@ import test from 'node:test';
 import {
   ARCHIVE_URL,
   CHANGELOG_URL,
+  HEAD_URL,
   LATEST_URL,
   createUpdateChecker,
   fetchLatestVersion,
+  fileAtCommit,
   installerNeed,
   isNewer,
   minimumNode,
@@ -69,13 +71,19 @@ test('the update command is the one-step installer of the system', () => {
 
 test('the version is read from package.json on GitHub, and nothing else is taken from the answer', async () => {
   const asked = [];
+  const commit = 'c8fa641e172e5d39e9f6ec58ae703f45fc9c414f';
   const fetchImpl = async (url, init) => {
     asked.push([url, init.headers['user-agent'], init.method]);
+    if (url === HEAD_URL) return new Response(`${commit}\n`);
     return new Response(JSON.stringify({ name: 'agy-plus', version: '0.5.2', engines: { node: '>=20' }, agyPlus: { loginItem: 2 }, scripts: { postinstall: 'x' } }));
   };
   assert.deepEqual(await fetchLatestVersion({ fetchImpl }), { version: '0.5.2', engines: { node: '>=20' }, agyPlus: { loginItem: 2 } });
-  // A plain GET that names nobody but the tool.
-  assert.deepEqual(asked, [[LATEST_URL, 'agy-plus', undefined]]);
+  // Plain GETs that name nobody but the tool: the commit of the main branch, then the file at it.
+  assert.deepEqual(asked, [
+    [HEAD_URL, 'agy-plus', undefined],
+    [`https://raw.githubusercontent.com/prefusify/agy-plus/${commit}/package.json`, 'agy-plus', undefined],
+  ]);
+  assert.equal(fileAtCommit(commit, 'package.json'), asked[1][0]);
 
   await assert.rejects(fetchLatestVersion({ fetchImpl: async () => new Response('no', { status: 404 }) }), /HTTP 404/);
   await assert.rejects(fetchLatestVersion({ fetchImpl: async () => new Response('<html>') }), /not JSON/);
@@ -85,6 +93,35 @@ test('the version is read from package.json on GitHub, and nothing else is taken
   // Values of another shape are left out.
   const odd = await fetchLatestVersion({ fetchImpl: async () => new Response(JSON.stringify({ version: '1.0.0', engines: { node: 18 }, agyPlus: { loginItem: '2' } })) });
   assert.deepEqual(odd, { version: '1.0.0', engines: { node: null }, agyPlus: { loginItem: null } });
+});
+
+test('without the commit from the API, package.json is read under the branch name', async () => {
+  const pkg = JSON.stringify({ version: '0.5.0' });
+  // A limit of requests, an answer that is no commit, a host that cannot be reached.
+  const apis = [
+    async () => new Response('{"message":"API rate limit exceeded"}', { status: 403 }),
+    async () => new Response('<html>'),
+    async () => {
+      throw new TypeError('fetch failed');
+    },
+  ];
+  for (const api of apis) {
+    const asked = [];
+    const fetchImpl = async (url, init) => {
+      asked.push(url);
+      return url === HEAD_URL ? api() : new Response(pkg);
+    };
+    assert.equal((await fetchLatestVersion({ fetchImpl })).version, '0.5.0');
+    assert.deepEqual(asked, [HEAD_URL, LATEST_URL]);
+  }
+  // A place given for a test has no API: only its package.json is asked for.
+  const asked = [];
+  const fetchImpl = async (url) => {
+    asked.push(url);
+    return new Response(pkg);
+  };
+  await fetchLatestVersion({ fetchImpl, url: 'http://127.0.0.1:8080/package.json', head: null });
+  assert.deepEqual(asked, ['http://127.0.0.1:8080/package.json']);
 });
 
 test('the first check runs at once, and the answer is asked for again after a day', async (t) => {
@@ -260,10 +297,11 @@ test('what a version needs that the update button cannot give', () => {
 });
 
 test('a test of a whole update can name another place to update from', () => {
-  assert.deepEqual(updateSource({}), { latest: LATEST_URL, archive: ARCHIVE_URL });
+  assert.deepEqual(updateSource({}), { latest: LATEST_URL, archive: ARCHIVE_URL, head: HEAD_URL });
   assert.deepEqual(updateSource({ AGY_PLUS_UPDATE_FROM: 'http://127.0.0.1:8080/' }), {
     latest: 'http://127.0.0.1:8080/package.json',
     archive: 'http://127.0.0.1:8080/main.tar.gz',
+    head: null,
   });
 });
 
