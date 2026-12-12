@@ -33,7 +33,7 @@ import { createPeerCheck, isOurListener as realIsOurListener } from './peer.mjs'
 import { languageServerCandidates } from './platform.mjs';
 import { createPriceStore } from './prices.mjs';
 import { createSkillManager, isValidSkillName } from './skills.mjs';
-import { PART_COSTS, PART_INDICATOR, PART_L10N, PART_SETTINGS } from './uipatch.mjs';
+import { PART_COSTS, PART_DRAFTS, PART_L10N, PART_SETTINGS } from './uipatch.mjs';
 import { createUiServer } from './uiserver.mjs';
 import { createSelfUpdater } from './selfupdate.mjs';
 import { createUpdateChecker } from './update.mjs';
@@ -50,8 +50,8 @@ const CATALOG_FILE = path.join(ROOT, 'src', 'catalog.json');
 const L10N_FILE = path.join(ROOT, 'src', 'l10n', 'zh-CN.json');
 
 /**
- * The page features of the catalog: [{ patch, flags }]. Such a feature needs a component
- * added to the client's page script, on top of its flags.
+ * The page features of the catalog: [{ patch, flags }]. Such a feature needs a change of the
+ * client's page script, on top of its flags.
  */
 export function uiPatchGroups(catalogFile = CATALOG_FILE) {
   const list = (value) => (Array.isArray(value) ? value.filter((name) => typeof name === 'string') : []);
@@ -670,7 +670,7 @@ export async function startDaemon({
       warnings.push({ code: 'desktop-not-recognized', detail: unrecognized.agent || '?' });
     }
     if (pageError) warnings.push({ code: 'page-unavailable', detail: pageError });
-    for (const part of [PART_SETTINGS, PART_INDICATOR, PART_COSTS, PART_L10N]) {
+    for (const part of [PART_SETTINGS, PART_DRAFTS, PART_COSTS, PART_L10N]) {
       const made = lastScript?.parts?.[part];
       const wanted = part === PART_SETTINGS || pageFeatureOn(part);
       if (wanted && made && !made.ok) warnings.push({ code: 'page-not-changed', detail: made.reason || '' });
@@ -906,7 +906,7 @@ export async function startDaemon({
   const uiServer = createUiServer({
     getBundle,
     api,
-    wantIndicator: () => pageFeatureOn(PART_INDICATOR),
+    wantDrafts: () => pageFeatureOn(PART_DRAFTS),
     getPrices: () => (pricesOn() ? prices.table() : false),
     getL10n: () => (pageFeatureOn(PART_L10N) ? (dictionary ? { version: dictionary.version, data: dictionary.data } : null) : false),
     // The client can ask for its script while the first download of the prices still runs.

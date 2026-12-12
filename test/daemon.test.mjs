@@ -78,6 +78,7 @@ async function setup(
   t,
   {
     flags = { x: true },
+    features,
     enabled = true,
     runner = fakeRunner(),
     client = fakeClient(),
@@ -109,7 +110,7 @@ async function setup(
     : `${home}/Missing.app`;
   fs.writeFileSync(
     files.config(),
-    JSON.stringify({ enabled, flags, ports: { cloudcode, aicode, devui }, upstreams: { cloudcode: origin, aicode: origin }, appPath })
+    JSON.stringify({ enabled, flags, features, ports: { cloudcode, aicode, devui }, upstreams: { cloudcode: origin, aicode: origin }, appPath })
   );
   const logs = [];
   // A small catalog of our own, so that the tests do not depend on the shipped one.
@@ -119,10 +120,10 @@ async function setup(
     JSON.stringify({
       groups: [
         { id: 'plain', flags: ['x'] },
-        { id: 'ctx', uiPatch: 'contextUsageIndicator', flags: ['ctx-on'] },
         { id: 'prices', uiPatch: 'costPrices', feature: 'costPrices', flags: [], requires: ['cost-on'] },
         { id: 'zh', uiPatch: 'l10n', feature: 'uiChinese', flags: [] },
         { id: 'titles', feature: 'chineseTitles', flags: [] },
+        { id: 'drafts', uiPatch: 'inputDrafts', flags: ['drafts-on'] },
       ],
     })
   );
@@ -595,8 +596,8 @@ test('computePending', () => {
   assert.deepEqual(computePending({ enabled: true, client: client(base), base, changedAt: 0 }), { pending: false, reason: null, routed: true, carries: true });
 });
 
-test('the page script gets the settings page, and a page feature adds its component', async (t) => {
-  const ctx = await setup(t, { flags: { 'ctx-on': true } });
+test('the page script gets the settings page, and a page feature makes its change', async (t) => {
+  const ctx = await setup(t, { features: { uiChinese: true } });
   assert.deepEqual(ctx.runner.vars, all(ctx.ports));
 
   const script = await request({ port: ctx.ports.devui, path: '/main.js' });
@@ -604,8 +605,7 @@ test('the page script gets the settings page, and a page feature adds its compon
   assert.match(script.headers['content-type'], /javascript/);
   const text = script.body.toString('utf8');
   assert.ok(text.includes(SETTINGS_MARK));
-  assert.equal(text.includes('contextUsageIndicator:void 0,'), false);
-  assert.ok(text.includes('contextUsageIndicator:(()=>'));
+  assert.ok(text.includes('__agyPlusL10n'));
   // Every other file comes out of the archive unchanged.
   const index = await request({ port: ctx.ports.devui, path: '/' });
   assert.equal(index.body.toString('utf8'), '<!doctype html><script src="/main.js"></script>');
@@ -615,7 +615,7 @@ test('the page script gets the settings page, and a page feature adds its compon
   const state = await ctx.handle.getState();
   assert.equal(state.page.wanted, true);
   assert.equal(state.page.script.patched, true);
-  assert.deepEqual(state.page.script.parts, { settingsPage: PART_OK, contextUsageIndicator: PART_OK });
+  assert.deepEqual(state.page.script.parts, { settingsPage: PART_OK, l10n: PART_OK });
   assert.deepEqual(state.warnings, []);
 
   await ctx.handle.stop();
@@ -630,7 +630,7 @@ test('without a page feature the script gets the settings page and nothing else'
   assert.ok(script.includes(`"api":"${API_PREFIX}"`));
   // The page knows the version it came with, to tell when the daemon was updated after it.
   assert.ok(script.includes(`"version":"${VERSION}"`));
-  assert.ok(script.includes('contextUsageIndicator:void 0,'));
+  assert.equal(script.includes('__agyPlusL10n'), false);
   const state = await ctx.handle.getState();
   assert.equal(state.page.wanted, true);
   assert.deepEqual(state.page.script.parts, { settingsPage: PART_OK });
@@ -642,22 +642,39 @@ test('turning a page feature on and off changes the script, not the variables', 
   Object.assign(client.current, { running: true, lsPid: 7, lsStartedAt: Date.now() - 60_000, env: all(ctx.ports) });
   assert.equal((await ctx.handle.getState()).pendingRestart, false);
 
-  await ctx.post('flags', { changes: { 'ctx-on': true } });
+  await ctx.post('features', { changes: { uiChinese: true } });
   assert.deepEqual(ctx.runner.vars, all(ctx.ports));
-  assert.ok((await ctx.script()).includes('contextUsageIndicator:(()=>'));
+  assert.ok((await ctx.script()).includes('__agyPlusL10n'));
   // The client loaded its page before the change.
   await waitFor(async () => (await ctx.handle.getState()).pendingReason === 'flags-changed');
 
-  await ctx.post('flags', { changes: { 'ctx-on': null } });
+  await ctx.post('features', { changes: { uiChinese: false } });
   assert.deepEqual(ctx.runner.vars, all(ctx.ports));
   const script = await ctx.script();
-  assert.ok(script.includes('contextUsageIndicator:void 0,'));
+  assert.equal(script.includes('__agyPlusL10n'), false);
   assert.ok(script.includes(SETTINGS_MARK));
+});
+
+test('a page feature with a flag changes the script while the flag is on', async (t) => {
+  const ctx = await setup(t, { flags: {} });
+  const question = 'Ek(T,"enable-input-draft-persistence")';
+  assert.ok((await ctx.script()).includes(question));
+
+  await ctx.post('flags', { changes: { 'drafts-on': true } });
+  const script = await ctx.script();
+  assert.equal(script.includes(question), false);
+  assert.ok(script.includes('return !0&&B.dispatch(1)'));
+  assert.ok(script.includes(SETTINGS_MARK));
+  assert.deepEqual((await ctx.handle.getState()).page.script.parts, { settingsPage: PART_OK, inputDrafts: PART_OK });
+
+  // Off means back to what the server sends: the page asks again.
+  await ctx.post('flags', { changes: { 'drafts-on': null } });
+  assert.ok((await ctx.script()).includes(question));
 });
 
 test('when the page files cannot be found, the page variable is not set', async (t) => {
   const client = fakeClient();
-  const ctx = await setup(t, { flags: { 'ctx-on': true }, app: false, client });
+  const ctx = await setup(t, { features: { uiChinese: true }, app: false, client });
   assert.deepEqual(ctx.runner.vars, ours(ctx.ports));
   let state = await ctx.handle.getState();
   assert.equal(state.page.wanted, false);
@@ -682,15 +699,18 @@ test('with rewriting off and no page files, no variable is set', async (t) => {
 });
 
 test('a page feature that cannot be added leaves its place as it is, with a warning', async (t) => {
-  const ctx = await setup(t, { flags: { 'ctx-on': true }, pageScript: fakePageScript({ anchor: '' }) });
+  // This script has no place for the costs.
+  const ctx = await setupPrices(t, { pageScript: fakePageScript() });
+  await ctx.post('features', { changes: { costPrices: true }, flags: { 'cost-on': true } });
+  await waitFor(async () => (await ctx.state()).prices.fetchedAt);
   const script = await ctx.script();
   // The settings page does not depend on it.
   assert.ok(script.includes(SETTINGS_MARK));
-  assert.equal(script.includes('contextUsageIndicator:(()=>'), false);
-  const state = await ctx.handle.getState();
+  assert.equal(script.includes('__agyPlusCost'), false);
+  const state = await ctx.state();
   assert.equal(state.page.script.patched, false);
   assert.deepEqual(state.warnings.map((w) => w.code), ['page-not-changed']);
-  assert.match(state.warnings[0].detail, /place for the indicator was not found/);
+  assert.match(state.warnings[0].detail, /place for the costs was found 0 times/);
 });
 
 test('a client whose settings are built differently gets its own script, and the state says why', async (t) => {
@@ -833,7 +853,7 @@ test('the page gets what the servers send for each flag', async (t) => {
   // The page reads the same number in the state, to know when to ask again.
   assert.equal(parse(await ctx.get('state')).server.version, after.version);
   // The catalog of the daemon is the one the page shows.
-  assert.deepEqual(parse(await ctx.get('catalog')).groups.map((group) => group.id), ['plain', 'ctx', 'prices', 'zh', 'titles']);
+  assert.deepEqual(parse(await ctx.get('catalog')).groups.map((group) => group.id), ['plain', 'prices', 'zh', 'titles', 'drafts']);
 });
 
 // ---- costs at public prices -----------------------------------------------------------
@@ -893,8 +913,8 @@ test('turning the price feature on downloads the list and fills in the costs', a
   const script = await ctx.script();
   assert.ok(script.includes('__agyPlusCost'));
   assert.ok(script.includes('{"gemini-4-neon":[3,15,0.15]}'));
-  // The indicator is another feature, and it is off.
-  assert.ok(script.includes('contextUsageIndicator:void 0,'));
+  // The Chinese interface is another feature, and it is off.
+  assert.equal(script.includes('__agyPlusL10n'), false);
   const state = await ctx.state();
   assert.deepEqual(state.page.script.parts, { settingsPage: PART_OK, costPrices: PART_OK });
   assert.equal(state.prices.count, 1);
@@ -1049,19 +1069,19 @@ test('the script waits a short time for the first download of the prices', async
   assert.ok((await pending).body.toString('utf8').includes('__agyPlusCost'));
 });
 
-test('the indicator and the costs can be on together, and each has its own status', async (t) => {
-  const ctx = await setupPrices(t, { flags: { 'ctx-on': true } });
+test('the Chinese interface and the costs can be on together, and each has its own status', async (t) => {
+  const ctx = await setupPrices(t, { features: { uiChinese: true } });
   await ctx.post('features', { changes: { costPrices: true }, flags: { 'cost-on': true } });
   await waitFor(async () => (await ctx.state()).prices.fetchedAt);
   const script = await ctx.script();
-  assert.ok(script.includes('contextUsageIndicator:(()=>'));
+  assert.ok(script.includes('__agyPlusL10n'));
   assert.ok(script.includes('__agyPlusCost'));
-  assert.deepEqual((await ctx.state()).page.script.parts, { settingsPage: PART_OK, contextUsageIndicator: PART_OK, costPrices: PART_OK });
-  // The costs go off: the indicator stays.
+  assert.deepEqual((await ctx.state()).page.script.parts, { settingsPage: PART_OK, costPrices: PART_OK, l10n: PART_OK });
+  // The costs go off: the translator stays.
   await ctx.post('features', { changes: { costPrices: false } });
   const without = await ctx.script();
   assert.equal(without.includes('__agyPlusCost'), false);
-  assert.ok(without.includes('contextUsageIndicator:(()=>'));
+  assert.ok(without.includes('__agyPlusL10n'));
 });
 
 // ---- Chinese interface and titles ---------------------------------------------------

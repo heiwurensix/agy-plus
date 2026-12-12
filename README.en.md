@@ -1,6 +1,6 @@
 # agy-plus
 
-**Native UX enhancements and hidden feature toggles for the Antigravity desktop app** — embeds an **AGY Plus** page inside Antigravity's own Settings window for the **Context Usage Indicator**, **Estimated Turn Costs**, **Chinese UI**, **Chinese Conversation Titles**, **prompt trimming**, and curated experimental flags.
+**Native UX enhancements and hidden feature toggles for the Antigravity desktop app** — embeds an **AGY Plus** page inside Antigravity's own Settings window for **Estimated Turn Costs**, **Chinese UI**, **Chinese Conversation Titles**, **prompt trimming**, and curated experimental flags.
 
 [中文](README.md) · [Changelog (中文)](CHANGELOG.md)
 
@@ -11,7 +11,7 @@
 - **Runs locally with zero dependencies**: Binds strictly to `127.0.0.1`. It sends only two kinds of outside requests: the optional "Estimated costs" feature periodically fetches the public price list from `models.dev`, and "Check for updates" reads the newest version number from GitHub once a day (you can turn it off in Settings). Neither carries any of your data.
 - **Leaves the `agy` CLI untouched**: Identifies traffic by `User-Agent` so only desktop app requests are enhanced while CLI traffic passes through unchanged.
 
-Supports macOS and Windows (Windows 10 1809+, 64-bit), tested on Antigravity 2.36.0.
+Supports macOS and Windows (Windows 10 1809+, 64-bit), tested on Antigravity 2.40.0.
 
 > [!NOTE]
 > Experimental features are unreleased and may be unstable or stop working after client updates. Overriding server-supplied configuration may not comply with Google's Terms of Service — use at your own risk. This project is not affiliated with Google.
@@ -24,11 +24,10 @@ Supports macOS and Windows (Windows 10 1809+, 64-bit), tested on Antigravity 2.3
 
 Supplies everyday quality-of-life components omitted from public builds:
 
-![Left: estimated turn costs from the $ button under a reply. Right: the context usage breakdown next to the input box](assets/features-en.png)
+![Estimated turn costs from the $ button under a reply](assets/features-en.png)
 
 | Feature | Description |
 | --- | --- |
-| **Context usage indicator** | Supplies the UI component omitted from public builds, showing a live usage ring next to the input box with a token breakdown popover. |
 | **Estimated costs** | Calculates estimated turn and subagent costs (otherwise always `$0.0000`) from public Vertex AI list prices on `models.dev` (estimates only, not a bill). |
 | **Chinese interface** | Translates buttons, menus, context menus, OS notifications, and settings pages into Simplified Chinese without touching chat messages, code blocks, terminal output, or file/model names. |
 | **Chinese conversation titles** | Rewrites the title-generation language instruction in transit so new conversations get Simplified Chinese titles (no restart needed). |
@@ -51,28 +50,30 @@ Curated experiment flags organized by category on the AGY Plus settings page:
 | Section | Feature | What it does |
 | --- | --- | --- |
 | **Interface** | Developer settings page | Adds a `Developer` page to Settings for overriding client-side UI flags |
-| | New sidebar | Switches to the redesigned sidebar with status grouping and Inbox mode |
+| | Sidebar inbox mode | Adds Inbox Mode to the Customize Sidebar menu: conversations are split into Inbox and Resolved, and idle ones can be resolved automatically after a set time |
 | | Background tasks | Adds a `Running` page to Settings listing active background tasks and terminals |
 | | Markdown artifact width | Adds a `Chat Layout` option to make Markdown artifacts wider or full-width |
 | | File pane sidebar | Adds an artifact list and file filter to the file viewer sidebar |
 | | Open with another app | Lets you open the currently viewed file in an external application |
 | | Connectors in the input box | Adds a connectors entry to the `Add context` menu in the composer |
+| | Import sign-ins from Chrome | Copies a site's cookies from Chrome into the built-in browser, from `Cookies by Site` on the `Browser` settings page or from the address bar of the built-in browser, so you need not sign in again |
 | | New dictation | Lets you restrict voice dictation to selected languages |
-| **Conversations** | Conversation forking | Lets you branch a new conversation from any historical step |
-| | Conversation groups | Lets you organize conversations into custom user-created groups |
+| **Conversations** | Conversation groups | Lets you organize conversations into custom user-created groups |
 | | Keep unsent drafts | Preserves unsent text in the input box across app restarts |
+| | Reorder queued messages | When two or more messages wait while the agent works, drag them or press `Alt+↑/↓` to change their order |
 | | Telemetry switch per conversation | Adds a per-conversation toggle to disable telemetry |
 | **Agents** | Code review (`/review-agent`) | Type `/review-agent` to have a read-only subagent review your diff and report issues |
 | | Deep work (`/deepagent`) | Type `/deepagent` to launch a thorough, self-verifying subagent for complex tasks (uses more quota) |
 | | Any model for subagents | Allows subagents to use any model from the model dropdown when specified in your prompt |
+| | Memory across conversations | The agent notes your preferences and project facts on its own in Markdown files under `~/.gemini/antigravity/memory` and brings them into new conversations |
 | | Teamwork subagents not forced to Flash | Prevents `/teamwork` subagents from being forced onto Flash so they can match the main model |
 | | GitHub permissions per project | Lets you configure a GitHub token and scope allowed GitHub actions per project |
 | | Encourage interactive widgets | Prompts the agent to render interactive HTML widgets inline when a visual helps |
 | **Usage & Marketplace** | Token usage per reply | Adds a `$` button below each reply showing input, cache read, and output tokens |
-| | Plugin ranking and categories | Adds category filters and popularity sorting to the plugin marketplace |
 | | Plugin user counts | Shows active user counts on marketplace plugin cards |
 | **Computer use** | Computer use | Lets the agent delegate desktop app control to a subagent (macOS only) |
 | | Computer use: take over the screen | Lets the subagent control mouse, keyboard, and full screen after confirmation; touching the Mac stops it immediately (macOS only) |
+| | Computer use: run commands | Lets the computer-use subagent run commands in the macOS sandbox without network access, to use an app's command-line mode or make files and then check them in the app (macOS only) |
 
 > Additional experiment flags and custom per-model template rules can also be configured directly in `config.json` (`flags` and `templates`).
 
@@ -149,7 +150,7 @@ Run `npm link` in the repo to use the `agy-plus` CLI globally:
 4. **Enable agy-plus** at the top is the master switch: turning it off and restarting makes Antigravity connect directly to Google without rewriting anything, while keeping the `AGY Plus` page available so you can turn it back on anytime.
 
 > [!TIP]
-> After turning on **Context usage indicator** and restarting, also enable `Settings → Appearance → Advanced Settings → Chat Layout → Context and quota indicator` (off by default in the client).
+> Since Antigravity 2.40.0 the client has a context usage indicator of its own, so agy-plus no longer adds one: turn on `Settings → Appearance → Advanced Settings → Chat Layout → Context and quota indicator` (off by default in the client).
 
 ---
 
@@ -161,7 +162,7 @@ Antigravity ──HTTP──▶ agy-plus (127.0.0.1:47931 / 47932) ──HTTPS�
 ```
 
 - **Request forwarding (47931 / 47932)**: The daemon injects `CLOUD_CODE_URL` and `AICODE_ENDPOINT_URL` into your login session (`launchctl setenv` on macOS; user environment variables + Explorer broadcast on Windows). Only configured experiment flags, model templates, and title-generation prompts are rewritten in transit; all other traffic (including chat streams) is piped straight through unchanged.
-- **In-memory UI injection (47933)**: Via `AGY_DEV_UI_URL`, the daemon reads the original UI bundle directly from the installed language server binary and appends the settings page, indicator, cost estimator, and localization scripts to `main.js` in memory without modifying the app installation. If a client update changes one code shape, only that patch is skipped with a warning in Settings.
+- **In-memory UI injection (47933)**: Via `AGY_DEV_UI_URL`, the daemon reads the original UI bundle directly from the installed language server binary and adds the settings page, cost estimator, and localization scripts to `main.js` in memory (with "Keep unsent drafts" on, it also changes one check at startup), without modifying the app installation. If a client update changes one code shape, only that patch is skipped with a warning in Settings.
 - **Local isolation & privacy**: All listeners bind strictly to `127.0.0.1`, upstream connections always verify HTTPS certificates, and logs never record headers or request/response bodies. The settings API verifies that callers belong to your own local user/desktop session and enforces `Host`, `Sec-Fetch-Site: same-origin`, and no-`Origin` checks to block other local users and browser pages.
 
 ---

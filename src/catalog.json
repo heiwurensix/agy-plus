@@ -1,5 +1,5 @@
 {
-  "note": "The features of the AGY Plus page in Antigravity's settings: those that were found worth turning on. 'sections' are the headings of the page, in their order; 'section' of a group names the heading it stands under. 'tested' names the Antigravity version on which the effect was seen in the client; null means the effect is known from the client's page code only and was not seen. 'uiPatch' names a component that agy-plus adds to the client's page script, because the public build has the flag but not the component. 'feature' names a feature of agy-plus itself that no flag of the client stands for (config.features). 'flagsOff' are flags that it turns off while it is on; turned off, they go back to what the server sends. 'requires' are flags of another group that it needs, which are turned on with it and are left on when it is turned off. 'risk' is asked about before the feature is turned on, and 'riskLabel' is shown next to its name. Titles are short; 'description' and 'risk' are one plain sentence each, for people who do not read code.",
+  "note": "The features of the AGY Plus page in Antigravity's settings: those that were found worth turning on. 'sections' are the headings of the page, in their order; 'section' of a group names the heading it stands under. 'tested' names the Antigravity version on which the effect was seen in the client; null means the effect is known from the client's code only and was not seen. 'uiPatch' names a change that agy-plus makes to the client's page script (uipatch.mjs). 'feature' names a feature of agy-plus itself that no flag of the client stands for (config.features). 'flagsOff' are flags that it turns off while it is on; turned off, they go back to what the server sends. 'requires' are flags of another group that it needs, which are turned on with it and are left on when it is turned off. 'risk' is asked about before the feature is turned on, and 'riskLabel' is shown next to its name. Titles are short; 'description' and 'risk' are one plain sentence each, for people who do not read code.",
   "sections": [
     {
       "id": "interface",
@@ -58,7 +58,7 @@
       "flags": [
         "enable-developer-mode"
       ],
-      "tested": "2.35.1",
+      "tested": "2.40.0",
       "title": {
         "zh": "开发者设置页",
         "en": "Developer settings page"
@@ -66,24 +66,6 @@
       "description": {
         "zh": "在设置里多出「开发者」（Developer）页，可以在客户端里自己覆盖界面开关。",
         "en": "Adds a Developer page to Settings, where you can override interface flags inside the app."
-      }
-    },
-    {
-      "id": "context-usage-indicator",
-      "section": "usage",
-      "flags": [
-        "enable-context-usage-indicator"
-      ],
-      "uiPatch": "contextUsageIndicator",
-      "status": "page",
-      "tested": "2.35.1",
-      "title": {
-        "zh": "上下文用量指示器",
-        "en": "Context usage indicator"
-      },
-      "description": {
-        "zh": "在输入框旁显示上下文已经用了多少；重启后还要在设置 → 外观 → 高级设置 → 对话布局（Settings → Appearance → Advanced Settings → Chat Layout）里打开「上下文和配额指示器」（Context and quota indicator）。",
-        "en": "Shows how full the context window is next to the input box; after the restart, also turn on \"Context and quota indicator\" under Settings → Appearance → Advanced Settings → Chat Layout."
       }
     },
     {
@@ -138,7 +120,7 @@
       "requires": [],
       "uiPatch": "l10n",
       "status": "l10n",
-      "tested": "2.35.2",
+      "tested": "2.40.0",
       "title": {
         "zh": "界面汉化",
         "en": "Chinese interface"
@@ -155,7 +137,7 @@
       "feature": "chineseTitles",
       "requires": [],
       "status": "titles",
-      "tested": "2.35.2",
+      "tested": "2.40.0",
       "riskLabel": {
         "zh": "改动起标题的请求",
         "en": "changes the title request"
@@ -174,42 +156,22 @@
       }
     },
     {
-      "id": "conversation-forking",
-      "section": "conversations",
-      "flags": [
-        "enable-conversation-forking",
-        "enable-fork-at-historical-step",
-        "enable-fork-in-new-worktree",
-        "enable-fork-provenance",
-        "enable-fork-with-subagents",
-        "enable-fork-artifact-streaming",
-        "enable-subagent-fork"
-      ],
-      "tested": "2.34.0",
-      "title": {
-        "zh": "对话分叉",
-        "en": "Conversation forking"
-      },
-      "description": {
-        "zh": "可以从对话的任意一步分出一个新对话。",
-        "en": "Lets you branch a new conversation off any step of a conversation."
-      }
-    },
-    {
-      "id": "sidebar-redesign",
+      "id": "sidebar-inbox",
       "section": "interface",
       "flags": [
-        "enable-sidebar-redesign",
         "enable-sidebar-inbox-mode"
       ],
-      "tested": "2.35.1",
+      "requires": [
+        "enable-sidebar-redesign"
+      ],
+      "tested": "2.40.0",
       "title": {
-        "zh": "新版侧边栏",
-        "en": "New sidebar"
+        "zh": "侧边栏收件箱模式",
+        "en": "Sidebar inbox mode"
       },
       "description": {
-        "zh": "换成按状态分组、带收件箱模式的新侧边栏；关掉后如果还是按「状态」（Status）分组，到显示选项 → 分组依据（Display Options → Group By）选回「项目」（Project）。",
-        "en": "Switches to a new sidebar that groups conversations by status and has an inbox mode; if grouping stays on Status after you turn it off, set Display Options → Group By back to Project."
+        "zh": "侧边栏的「自定义侧边栏」（Customize Sidebar）菜单里多出「收件箱模式」（Inbox Mode）：对话分成收件箱和已解决两部分，还可以让闲置的对话过一段时间自动归到已解决。",
+        "en": "Adds Inbox Mode to the Customize Sidebar menu: conversations are split into Inbox and Resolved, and idle ones can move to Resolved on their own after a while."
       }
     },
     {
@@ -218,7 +180,7 @@
       "flags": [
         "enable-conversation-groups"
       ],
-      "tested": "2.35.1",
+      "tested": "2.40.0",
       "title": {
         "zh": "对话分组",
         "en": "Conversation groups"
@@ -234,7 +196,7 @@
       "flags": [
         "enable-resource-manager"
       ],
-      "tested": "2.35.1",
+      "tested": "2.40.0",
       "title": {
         "zh": "后台任务一览",
         "en": "Background tasks"
@@ -250,7 +212,7 @@
       "flags": [
         "configure-artifact-width"
       ],
-      "tested": "2.35.1",
+      "tested": "2.40.0",
       "title": {
         "zh": "Markdown 工件宽度",
         "en": "Markdown artifact width"
@@ -298,7 +260,7 @@
       "flags": [
         "enable-composer-connectors"
       ],
-      "tested": "2.35.1",
+      "tested": "2.40.0",
       "title": {
         "zh": "输入框里的连接器",
         "en": "Connectors in the input box"
@@ -309,12 +271,32 @@
       }
     },
     {
+      "id": "chrome-cookie-import",
+      "section": "interface",
+      "flags": [
+        "enable-browser-chrome-cookie-import"
+      ],
+      "tested": "2.40.0",
+      "risk": {
+        "zh": "导入后浏览器代理能以你的身份操作这些网站；macOS 上导入时要在 Chrome 里打开远程调试，用完记得关掉。",
+        "en": "The browser agent can then act as you on those sites; on macOS the import needs Chrome's remote debugging, so turn it off afterwards."
+      },
+      "title": {
+        "zh": "从 Chrome 导入登录状态",
+        "en": "Import sign-ins from Chrome"
+      },
+      "description": {
+        "zh": "在设置的 Browser 页和内置浏览器地址栏的锁形图标里，可以把 Chrome 里某个网站的 Cookie 导入内置浏览器，不用再登录一次。",
+        "en": "The Browser page of the settings and the lock icon of the built-in browser's address bar can copy a site's cookies from Chrome into the built-in browser, so you need not sign in again."
+      }
+    },
+    {
       "id": "conversation-telemetry-toggle",
       "section": "conversations",
       "flags": [
         "enable-per-conversation-telemetry-toggle"
       ],
-      "tested": "2.35.1",
+      "tested": "2.40.0",
       "title": {
         "zh": "单个对话的遥测开关",
         "en": "Telemetry switch per conversation"
@@ -330,7 +312,7 @@
       "flags": [
         "enable-dictation-rework"
       ],
-      "tested": "2.35.1",
+      "tested": "2.40.0",
       "title": {
         "zh": "新版听写",
         "en": "New dictation"
@@ -362,7 +344,7 @@
       "flags": [
         "enable-review"
       ],
-      "tested": "2.35.1",
+      "tested": "2.40.0",
       "title": {
         "zh": "代码审查（/review-agent）",
         "en": "Code review (/review-agent)"
@@ -378,7 +360,7 @@
       "flags": [
         "enable-deepagent"
       ],
-      "tested": "2.35.1",
+      "tested": "2.40.0",
       "title": {
         "zh": "深度工作（/deepagent）",
         "en": "Deep work (/deepagent)"
@@ -389,12 +371,33 @@
       }
     },
     {
+      "id": "native-memory",
+      "section": "agents",
+      "flags": [
+        "enable-native-memory"
+      ],
+      "tested": "2.40.0",
+      "risk": {
+        "zh": "记下的内容会在以后的对话里发给模型，每个新对话多用几 KB 提示词，过时或错误的笔记可能误导代理。",
+        "en": "The notes are sent to the model in later conversations and add a few KB to each new one, and old or wrong notes can mislead the agent."
+      },
+      "title": {
+        "zh": "跨对话记忆",
+        "en": "Memory across conversations"
+      },
+      "description": {
+        "zh": "代理会主动把你的偏好和项目知识记成 ~/.gemini/antigravity/memory 下的 Markdown 文件，新对话开头自动带入；Antigravity 没有管理界面，可以直接改这些文件。",
+        "en": "The agent notes your preferences and project facts on its own, as Markdown files under ~/.gemini/antigravity/memory, and brings them into new conversations; Antigravity has no page for them, but you can edit the files."
+      }
+    },
+    {
       "id": "input-drafts",
       "section": "conversations",
       "flags": [
         "enable-input-draft-persistence"
       ],
-      "tested": "2.35.1",
+      "uiPatch": "inputDrafts",
+      "tested": "2.40.0",
       "title": {
         "zh": "保留未发送的草稿",
         "en": "Keep unsent drafts"
@@ -405,12 +408,28 @@
       }
     },
     {
+      "id": "queued-message-order",
+      "section": "conversations",
+      "flags": [
+        "enable-queued-messages-redesign"
+      ],
+      "tested": "2.40.0",
+      "title": {
+        "zh": "调整排队消息的顺序",
+        "en": "Reorder queued messages"
+      },
+      "description": {
+        "zh": "代理工作时排队等发的消息有两条以上时，可以在输入框上方的排队卡片里拖动，或按 Alt+↑/↓ 调整先后。",
+        "en": "When two or more messages wait while the agent works, you can drag them in the queue card above the input box, or press Alt+↑/↓, to change their order."
+      }
+    },
+    {
       "id": "github-permissions",
       "section": "agents",
       "flags": [
         "enable-permissioned-github"
       ],
-      "tested": "2.35.1",
+      "tested": "2.40.0",
       "title": {
         "zh": "项目的 GitHub 权限",
         "en": "GitHub permissions per project"
@@ -504,28 +523,12 @@
       }
     },
     {
-      "id": "marketplace-ranking",
-      "section": "marketplace",
-      "flags": [
-        "enable-plugin-ranking"
-      ],
-      "tested": "2.35.2",
-      "title": {
-        "zh": "插件市场排序和分类",
-        "en": "Plugin ranking and categories"
-      },
-      "description": {
-        "zh": "插件市场可以按类别筛选，结果按热门程度排。",
-        "en": "The plugin marketplace gets category filters and lists the most popular plugins first."
-      }
-    },
-    {
       "id": "marketplace-user-count",
       "section": "marketplace",
       "flags": [
         "enable-marketplace-user-count"
       ],
-      "tested": "2.35.2",
+      "tested": "2.40.0",
       "title": {
         "zh": "插件使用人数",
         "en": "Plugin user counts"
@@ -584,6 +587,29 @@
       "description": {
         "zh": "让电脑操作还能用你的鼠标、键盘和整个屏幕，它工作时别碰电脑，一碰就会停。",
         "en": "Lets computer use also work with your mouse, keyboard and whole screen; do not touch the Mac while it works, or it stops."
+      }
+    },
+    {
+      "id": "computer-use-shell",
+      "section": "computer",
+      "flags": [
+        "enable-agy-hub-cua-shell"
+      ],
+      "requires": [
+        "enable-agy-hub-cua-macos"
+      ],
+      "tested": null,
+      "risk": {
+        "zh": "子代理不经过主代理就能运行命令，打开的工作区里的文件可能被它改动。",
+        "en": "The subagent runs commands without the main agent, and it can change files in the open workspaces."
+      },
+      "title": {
+        "zh": "电脑操作：运行命令",
+        "en": "Computer use: run commands"
+      },
+      "description": {
+        "zh": "电脑操作子代理多出运行命令的工具，可以用应用的命令行模式、生成或转换文件，再到应用里核对；命令在 macOS 沙盒里运行，不能联网。",
+        "en": "The computer-use subagent gets a tool to run commands, so it can use an app's command-line mode or make and convert files and then check them in the app; the commands run in the macOS sandbox without network access."
       }
     },
     {

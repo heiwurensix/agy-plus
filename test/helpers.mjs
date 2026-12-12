@@ -149,13 +149,12 @@ export function fakeSettingsScript(react = 'Q') {
 }
 
 /** A page script with the same shapes as the real one, under other names. */
-export function fakePageScript({ anchor = 'contextUsageIndicator:void 0,', settings = true } = {}) {
+export function fakePageScript({ settings = true } = {}) {
   return [
     'var Q={useState(){},createElement(){},Component:class{}};',
-    `var noise=[${Array.from({ length: 30 }, () => '(0,Q.useState)').join(',')}];`,
     'var x=Q.createElement("div");',
-    'var rp=a=>a,zz9=(a,b)=>{var c=[],{optimisticState:d,trueState:f}=rp(a);return d};',
-    `var bindings={cider:void 0,${anchor}contextWindow:void 0};`,
+    'var bindings={cider:void 0,contextWindow:void 0};',
+    'function boot(T,B){return Ek(T,"enable-input-draft-persistence")&&B.dispatch(1)}',
     settings ? fakeSettingsScript() : '',
   ].join('');
 }

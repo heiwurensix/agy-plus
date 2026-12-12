@@ -1467,13 +1467,11 @@ test('the translator is one more change of the page script', () => {
   const script = fakePageScript();
   const result = patchMainJs(script, { l10n: DATA });
   assert.equal(result.ok, true);
-  assert.deepEqual(Object.keys(result.parts).sort(), ['contextUsageIndicator', PART_L10N].sort());
+  assert.deepEqual(result.parts, { [PART_L10N]: { ok: true, reason: null } });
   assert.ok(result.source.includes('__agyPlusL10n'));
-  const alone = patchMainJs(script, { indicator: false, l10n: DATA });
-  assert.deepEqual(alone.parts, { [PART_L10N]: { ok: true, reason: null } });
-  assert.ok(alone.source.startsWith(script));
+  assert.ok(result.source.startsWith(script));
   // A word list that is not one leaves the script as it is, and says so.
-  const none = patchMainJs(script, { indicator: false, l10n: { exact: {}, patterns: [] } });
+  const none = patchMainJs(script, { l10n: { exact: {}, patterns: [] } });
   assert.equal(none.ok, false);
   assert.equal(none.source, script);
   assert.match(none.parts[PART_L10N].reason, /no word list/);
@@ -1486,28 +1484,6 @@ test('the word list of agy-plus is a word list', () => {
   assert.ok(list, 'src/l10n/zh-CN.json is missing or is not a word list');
   assert.ok(list.count > 1000);
   const { lookup } = l10nFactory(list.data);
-  // What the context usage indicator of agy-plus shows.
-  for (const text of [
-    'Context window',
-    'Compacted',
-    'Empty',
-    'Other',
-    'No breakdown reported yet.',
-    'Send or receive a message to see the context usage.',
-    'Context window usage',
-    'System prompt',
-    'Tools',
-    'Rules',
-    'MCP tools',
-    'Chat messages',
-    'Workflows',
-    'Plugins',
-    'Flows',
-    'Context: 29.6k / 840k (3.5%)',
-    '944 tokens',
-  ]) {
-    assert.ok(lookup(text), `no entry for the indicator text "${text}"`);
-  }
   // What the cost summary of the client shows.
   for (const text of [
     'Input',
