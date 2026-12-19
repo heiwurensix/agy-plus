@@ -40,6 +40,21 @@ test('readSkillDescription reads frontmatter description and trims quotes', (t) 
   assert.equal(readSkillDescription(path.join(skillsDir, 'missing')), '');
 });
 
+test('readSkillDescription joins a description that goes on over several lines', (t) => {
+  const { skillsDir, writeSkill } = makeEnv(t);
+  // A block, as the skills of 2.42 write it, and the key that follows it.
+  writeSkill('folded', '>-\n  Produces and verifies spreadsheets,\n  documents and slide decks.\n\n  Second paragraph.\nmetadata:\n  icon: hub');
+  assert.equal(readSkillDescription(path.join(skillsDir, 'folded')), 'Produces and verifies spreadsheets, documents and slide decks. Second paragraph.');
+  writeSkill('literal', '|\n  One line.\n  Two lines.');
+  assert.equal(readSkillDescription(path.join(skillsDir, 'literal')), 'One line. Two lines.');
+  // A plain value broken over lines.
+  writeSkill('plain', 'Starts here\n  and goes on.\nmetadata:\n  icon: x');
+  assert.equal(readSkillDescription(path.join(skillsDir, 'plain')), 'Starts here and goes on.');
+  // One line, with the next key right below it.
+  writeSkill('single', 'Just one line.\nmetadata:\n  icon: schedule');
+  assert.equal(readSkillDescription(path.join(skillsDir, 'single')), 'Just one line.');
+});
+
 test('disabling moves skill folders to backup while keeping .checksum and other skills intact', (t) => {
   const { builtinDir, skillsDir, backupDir, writeSkill } = makeEnv(t);
   writeSkill('antigravity_guide');

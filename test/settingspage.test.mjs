@@ -740,6 +740,21 @@ test('the page is added to the three places, and the script still runs', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(reports)), [['settings_page_viewed', 'General']]);
 });
 
+test('from 2.42 the page goes last, in the section of the page before it', () => {
+  // 2.42 names the section of each page, and the script may break a line after a comma.
+  const table = '[{screen:"General",section:"preferences"},{screen:"Models",section:"agent"},\n{screen:"Developer",section:"system"},{screen:"Running",section:"system"}]';
+  const source = script().replace('[{screen:"General"},{screen:"App",label:"Application"},{screen:"Developer"},{screen:"Running"}]', table);
+  assert.ok(source.includes(table));
+  const result = patchSettingsPage(source, OPTIONS);
+  assert.equal(result.ok, true);
+  const context = run(result.source);
+  assert.equal(vm.runInContext('navTable.map((entry) => entry.screen).join()', context), `General,Models,Developer,Running,${SETTINGS_SCREEN}`);
+  assert.equal(vm.runInContext('navTable.at(-1).section', context), 'system');
+  assert.equal(vm.runInContext('navTable[1].section', context), 'agent');
+  // A second run changes nothing more.
+  assert.match(patchSettingsPage(result.source, OPTIONS).reason, /already have a page/);
+});
+
 test('the places are found whatever React is called', () => {
   const result = patchSettingsPage(script('$e'), OPTIONS);
   assert.equal(result.ok, true);

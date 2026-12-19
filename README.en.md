@@ -11,7 +11,7 @@
 - **Runs locally with zero dependencies**: Binds strictly to `127.0.0.1`. It sends only two kinds of outside requests: the optional "Estimated costs" feature periodically fetches the public price list from `models.dev`, and "Check for updates" reads the newest version number from GitHub once a day (you can turn it off in Settings). Neither carries any of your data.
 - **Leaves the `agy` CLI untouched**: Identifies traffic by `User-Agent` so only desktop app requests are enhanced while CLI traffic passes through unchanged.
 
-Supports macOS and Windows (Windows 10 1809+, 64-bit), tested on Antigravity 2.40.0.
+Supports macOS and Windows (Windows 10 1809+, 64-bit), tested on Antigravity 2.42.0.
 
 > [!NOTE]
 > Experimental features are unreleased and may be unstable or stop working after client updates. Overriding server-supplied configuration may not comply with Google's Terms of Service — use at your own risk. This project is not affiliated with Google.
@@ -29,6 +29,7 @@ Supplies everyday quality-of-life components omitted from public builds:
 | Feature | Description |
 | --- | --- |
 | **Estimated costs** | Calculates estimated turn and subagent costs (otherwise always `$0.0000`) from public Vertex AI list prices on `models.dev` (estimates only, not a bill). |
+| **Built-in interface languages** | Turns on the interface translations that come with Antigravity 2.42 and later but are off by default (Simplified Chinese among them); they follow the system language, or pick one under Appearance → Language. Turn on Chinese interface as well to fill in words not translated yet. |
 | **Chinese interface** | Translates buttons, menus, context menus, OS notifications, and settings pages into Simplified Chinese without touching chat messages, code blocks, terminal output, or file/model names. |
 | **Chinese conversation titles** | Rewrites the title-generation language instruction in transit so new conversations get Simplified Chinese titles (no restart needed). |
 
@@ -52,6 +53,7 @@ Curated experiment flags organized by category on the AGY Plus settings page:
 | **Interface** | Developer settings page | Adds a `Developer` page to Settings for overriding client-side UI flags |
 | | Sidebar inbox mode | Adds Inbox Mode to the Customize Sidebar menu: conversations are split into Inbox and Resolved, and idle ones can be resolved automatically after a set time |
 | | Background tasks | Adds a `Running` page to Settings listing active background tasks and terminals |
+| | Unified search | The search button at the top left opens one search panel for conversations, files, projects, commands and settings |
 | | Markdown artifact width | Adds a `Chat Layout` option to make Markdown artifacts wider or full-width |
 | | File pane sidebar | Adds an artifact list and file filter to the file viewer sidebar |
 | | Open with another app | Lets you open the currently viewed file in an external application |
@@ -62,18 +64,15 @@ Curated experiment flags organized by category on the AGY Plus settings page:
 | | Keep unsent drafts | Preserves unsent text in the input box across app restarts |
 | | Reorder queued messages | When two or more messages wait while the agent works, drag them or press `Alt+↑/↓` to change their order |
 | | Telemetry switch per conversation | Adds a per-conversation toggle to disable telemetry |
-| **Agents** | Code review (`/review-agent`) | Type `/review-agent` to have a read-only subagent review your diff and report issues |
-| | Deep work (`/deepagent`) | Type `/deepagent` to launch a thorough, self-verifying subagent for complex tasks (uses more quota) |
-| | Any model for subagents | Allows subagents to use any model from the model dropdown when specified in your prompt |
-| | Memory across conversations | The agent notes your preferences and project facts on its own in Markdown files under `~/.gemini/antigravity/memory` and brings them into new conversations |
+| **Agents** | Memory across conversations | The agent notes your preferences and project facts on its own in Markdown files under `~/.gemini/antigravity/memory` and brings them into new conversations |
+| | Import from other coding agents | A home page prompt and an `Import` settings page bring rules, skills, MCP servers and the local chats of the last 30 days from Claude Code, OpenAI Codex and Cursor into Antigravity |
 | | Teamwork subagents not forced to Flash | Prevents `/teamwork` subagents from being forced onto Flash so they can match the main model |
 | | GitHub permissions per project | Lets you configure a GitHub token and scope allowed GitHub actions per project |
 | | Encourage interactive widgets | Prompts the agent to render interactive HTML widgets inline when a visual helps |
 | **Usage & Marketplace** | Token usage per reply | Adds a `$` button below each reply showing input, cache read, and output tokens |
 | | Plugin user counts | Shows active user counts on marketplace plugin cards |
+| | Add menu on the Plugins page | Adds an Add menu at the top right of the Plugins page, to add a plugin or an MCP server directly |
 | **Computer use** | Computer use | Lets the agent delegate desktop app control to a subagent (macOS only) |
-| | Computer use: take over the screen | Lets the subagent control mouse, keyboard, and full screen after confirmation; touching the Mac stops it immediately (macOS only) |
-| | Computer use: run commands | Lets the computer-use subagent run commands in the macOS sandbox without network access, to use an app's command-line mode or make files and then check them in the app (macOS only) |
 
 > Additional experiment flags and custom per-model template rules can also be configured directly in `config.json` (`flags` and `templates`).
 
@@ -144,7 +143,7 @@ Run `npm link` in the repo to use the `agy-plus` CLI globally:
 
 ## Usage
 
-1. In Antigravity, open **Settings** and select **AGY Plus** at the bottom of the left sidebar (you can switch the page language in the top-right corner).
+1. In Antigravity, open **Settings** and select **AGY Plus** in the left sidebar (from 2.42 at the end of the System section; you can switch the page language in the top-right corner).
 2. Toggle on the features you want (features with a risk badge ask for confirmation first).
 3. Click **Restart Antigravity** in the top banner. Except for "Chinese conversation titles", changes take effect after restarting.
 4. **Enable agy-plus** at the top is the master switch: turning it off and restarting makes Antigravity connect directly to Google without rewriting anything, while keeping the `AGY Plus` page available so you can turn it back on anytime.

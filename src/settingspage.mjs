@@ -1024,14 +1024,22 @@ export function positions(source, mark) {
 // The fixed words of each place are searched for first, and the names are read next to
 // them: a pattern that starts with a free name takes seconds over a script of this size.
 
-/** The table of the navigation: [{screen:"General"},{screen:"App",label:"Application"},…]. */
+/**
+ * The table of the navigation: [{screen:"General"},{screen:"App",label:"Application"},…].
+ * From 2.42 each page also names the section it is listed in: {screen:"General",section:"preferences"}.
+ * `section` is the one of the last page, or null when the pages have none.
+ * The script may break a line after a comma.
+ */
 function navigationTable(source) {
-  const shape = /\[\{screen:"General"\}(?:,\{screen:"[^"{}\\]*"(?:,label:"[^"{}\\]*")?\})+\]/y;
+  const more = '(?:,\\s*(?:label|section):"[^"{}\\\\]*")*\\}';
+  const shape = new RegExp(`\\[\\{screen:"General"${more}(?:,\\s*\\{screen:"[^"{}\\\\]*"${more})+\\]`, 'y');
   const found = [];
-  for (const at of positions(source, '[{screen:"General"},')) {
+  for (const at of positions(source, '[{screen:"General"')) {
     shape.lastIndex = at;
     const match = shape.exec(source);
-    if (match) found.push({ start: at, end: at + match[0].length });
+    if (!match) continue;
+    const last = /section:"([^"{}\\]*)"[^{}]*\}\]$/.exec(match[0]);
+    found.push({ start: at, end: at + match[0].length, section: last ? last[1] : null });
   }
   return found;
 }
@@ -1087,7 +1095,7 @@ function pageReports(source) {
  */
 export function patchSettingsPage(source, options) {
   const name = JSON.stringify(SETTINGS_SCREEN);
-  if (source.includes(`{screen:${name}}`)) return { ok: false, reason: 'the settings already have a page with this name' };
+  if (source.includes(`{screen:${name}}`) || source.includes(`{screen:${name},`)) return { ok: false, reason: 'the settings already have a page with this name' };
   const tables = navigationTable(source);
   if (tables.length !== 1) return { ok: false, reason: `the list of setting pages was found ${tables.length} times, not once` };
   const pages = windowPages(source);
@@ -1112,7 +1120,8 @@ export function patchSettingsPage(source, options) {
     {
       start: table.start,
       end: table.end,
-      text: `(globalThis.__agyPlusSettings=${maker},${source.slice(table.start, table.end - 1)},{screen:${name}}])`,
+      // The page goes last, in the section of the page before it.
+      text: `(globalThis.__agyPlusSettings=${maker},${source.slice(table.start, table.end - 1)},{screen:${name}${table.section === null ? '' : `,section:${JSON.stringify(table.section)}`}}])`,
     },
     {
       start: page.end,

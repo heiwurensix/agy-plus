@@ -1,7 +1,7 @@
 {
   "name": "agy-plus",
-  "version": "0.5.1",
-  "description": "Native UX enhancements and hidden feature toggles for Antigravity — context usage indicator, estimated turn costs, Chinese UI, and curated flags right inside Settings.",
+  "version": "0.6.0",
+  "description": "Native UX enhancements and hidden feature toggles for Antigravity — estimated turn costs, Chinese UI, and curated flags right inside Settings.",
   "type": "module",
   "license": "MIT",
   "repository": {

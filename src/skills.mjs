@@ -33,6 +33,10 @@ const KNOWN_DESCRIPTIONS = Object.freeze({
     zh: '通过本地接口列出、重命名、归档或创建对话的说明。',
     en: 'Programmatic management of local Antigravity conversations.',
   },
+  document_deliverables: {
+    zh: '生成并核对表格（.xlsx）、文档（.docx）、幻灯片（.pptx）和 PDF 的说明。',
+    en: 'Produces and checks spreadsheets, documents, slide decks, and PDFs.',
+  },
   generative_ui: {
     zh: '在对话或工件中生成可交互 HTML 小部件的说明。',
     en: 'Instructions for rendering interactive HTML widgets inline or as artifacts.',
@@ -49,6 +53,22 @@ const KNOWN_DESCRIPTIONS = Object.freeze({
     zh: '将旧版 workflows 迁移为新版 SKILL.md 的说明。',
     en: 'Migrates legacy workflow files to modern SKILL.md skills.',
   },
+  native_swarm: {
+    zh: '（预览版，耗配额）/swarm：多个代理各开一个对话并行分工，通过共享留言板协作完成一个任务。',
+    en: '(Preview, quota heavy) /swarm: several agents work on one task in parallel through a shared message board.',
+  },
+  native_swarm_coordination: {
+    zh: '/swarm 协调说明的另一个版本，内容和 native_swarm 基本相同。',
+    en: 'Another version of the /swarm coordinator guide, nearly the same as native_swarm.',
+  },
+  native_swarm_sizing: {
+    zh: '/swarm 协调说明的另一个版本，内容和 native_swarm 基本相同。',
+    en: 'Another version of the /swarm coordinator guide, nearly the same as native_swarm.',
+  },
+  'permissioned-github': {
+    zh: '代理在受限环境里操作 GitHub、命令被拦下时向你申请权限的说明。',
+    en: 'How the agent uses GitHub in a restricted environment and asks you for permissions.',
+  },
   plugin: {
     zh: '管理与创建 Antigravity 插件包（/plugin）的说明。',
     en: 'Guide for managing and authoring Antigravity plugins.',
@@ -61,9 +81,17 @@ const KNOWN_DESCRIPTIONS = Object.freeze({
     zh: '供 /swarm 监控子代理使用的巡检说明。',
     en: 'Instructions for the monitor worker in an active /swarm session.',
   },
+  swarm_narrator: {
+    zh: '供 /swarm 旁白子代理维护概览面板内容的说明。',
+    en: 'Instructions for the narrator worker of an active /swarm session.',
+  },
   swarm_pane: {
     zh: '供 /swarm 协调代理维护概览面板的说明。',
     en: 'Instructions for the coordinator of an active /swarm session.',
+  },
+  theme: {
+    zh: '创建、调整和打包界面主题插件（配色、代码高亮、首页和对话壁纸，/theme）的说明。',
+    en: 'Creates, customizes, and packages UI theme plugins (/theme).',
   },
   'ui-plugin-navigation': {
     zh: '在对话中提供一键打开侧栏 UI 插件面板按钮的说明。',
@@ -149,9 +177,18 @@ export function readSkillDescription(dir) {
   }
   const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(head);
   if (!fm) return '';
-  const m = /^description:\s*(.+)$/m.exec(fm[1]);
-  if (!m) return '';
-  const text = m[1].trim().replace(/^(['"])(.*)\1$/, '$2').replace(/\s+/g, ' ').trim();
+  const lines = fm[1].split(/\r?\n/);
+  const at = lines.findIndex((line) => /^description:/.test(line));
+  if (at === -1) return '';
+  // The value may go on in the indented lines below it: a block (`description: >-`) or a
+  // long plain value broken over lines. Either way the words are joined with spaces.
+  let text = lines[at].slice('description:'.length).trim();
+  if (/^[>|][+-]?\d?$/.test(text)) text = '';
+  for (const line of lines.slice(at + 1)) {
+    if (line.trim() !== '' && !/^\s/.test(line)) break;
+    text += ` ${line.trim()}`;
+  }
+  text = text.trim().replace(/^(['"])([\s\S]*)\1$/, '$2').replace(/\s+/g, ' ').trim();
   return text.length > 180 ? `${text.slice(0, 180)}…` : text;
 }
 

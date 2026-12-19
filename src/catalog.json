@@ -58,7 +58,7 @@
       "flags": [
         "enable-developer-mode"
       ],
-      "tested": "2.40.0",
+      "tested": "2.42.0",
       "title": {
         "zh": "开发者设置页",
         "en": "Developer settings page"
@@ -113,6 +113,22 @@
       }
     },
     {
+      "id": "official-languages",
+      "section": "chinese",
+      "flags": [
+        "enable-i18n"
+      ],
+      "tested": "2.42.0",
+      "title": {
+        "zh": "官方多语言界面",
+        "en": "Built-in interface languages"
+      },
+      "description": {
+        "zh": "打开 Antigravity 2.42 起自带的界面翻译（含简体中文），默认跟随系统语言，也可以在「外观」→「语言」里选；官方还没翻到的词，同时打开「界面汉化」可以补上。打开或关掉后要重启。",
+        "en": "Turns on the interface translations that come with Antigravity 2.42 and later (Simplified Chinese among them); they follow the system language, or pick one under Appearance → Language. Turn on Chinese interface as well to fill in the words not translated yet. A restart is needed."
+      }
+    },
+    {
       "id": "ui-chinese",
       "section": "chinese",
       "flags": [],
@@ -120,7 +136,7 @@
       "requires": [],
       "uiPatch": "l10n",
       "status": "l10n",
-      "tested": "2.40.0",
+      "tested": "2.42.0",
       "title": {
         "zh": "界面汉化",
         "en": "Chinese interface"
@@ -164,7 +180,7 @@
       "requires": [
         "enable-sidebar-redesign"
       ],
-      "tested": "2.40.0",
+      "tested": "2.42.0",
       "title": {
         "zh": "侧边栏收件箱模式",
         "en": "Sidebar inbox mode"
@@ -180,7 +196,7 @@
       "flags": [
         "enable-conversation-groups"
       ],
-      "tested": "2.40.0",
+      "tested": "2.42.0",
       "title": {
         "zh": "对话分组",
         "en": "Conversation groups"
@@ -196,7 +212,7 @@
       "flags": [
         "enable-resource-manager"
       ],
-      "tested": "2.40.0",
+      "tested": "2.42.0",
       "title": {
         "zh": "后台任务一览",
         "en": "Background tasks"
@@ -207,12 +223,28 @@
       }
     },
     {
+      "id": "unified-search",
+      "section": "interface",
+      "flags": [
+        "enable-unified-search"
+      ],
+      "tested": "2.42.0",
+      "title": {
+        "zh": "统一搜索",
+        "en": "Unified search"
+      },
+      "description": {
+        "zh": "左上角的搜索按钮打开统一的搜索面板，一个框里能搜对话、文件、项目、命令和设置，每一类也有自己的快捷键。",
+        "en": "The search button at the top left opens one search panel for conversations, files, projects, commands and settings, each with its own shortcut too."
+      }
+    },
+    {
       "id": "artifact-width",
       "section": "interface",
       "flags": [
         "configure-artifact-width"
       ],
-      "tested": "2.40.0",
+      "tested": "2.42.0",
       "title": {
         "zh": "Markdown 工件宽度",
         "en": "Markdown artifact width"
@@ -276,7 +308,7 @@
       "flags": [
         "enable-browser-chrome-cookie-import"
       ],
-      "tested": "2.40.0",
+      "tested": "2.42.0",
       "risk": {
         "zh": "导入后浏览器代理能以你的身份操作这些网站；macOS 上导入时要在 Chrome 里打开远程调试，用完记得关掉。",
         "en": "The browser agent can then act as you on those sites; on macOS the import needs Chrome's remote debugging, so turn it off afterwards."
@@ -296,7 +328,7 @@
       "flags": [
         "enable-per-conversation-telemetry-toggle"
       ],
-      "tested": "2.40.0",
+      "tested": "2.42.0",
       "title": {
         "zh": "单个对话的遥测开关",
         "en": "Telemetry switch per conversation"
@@ -312,7 +344,7 @@
       "flags": [
         "enable-dictation-rework"
       ],
-      "tested": "2.40.0",
+      "tested": "2.42.0",
       "title": {
         "zh": "新版听写",
         "en": "New dictation"
@@ -320,54 +352,6 @@
       "description": {
         "zh": "听写可以限定识别哪几种语言。",
         "en": "Lets you choose which languages dictation recognizes."
-      }
-    },
-    {
-      "id": "subagent-models",
-      "section": "agents",
-      "flags": [
-        "enable-subagent-dropdown-models"
-      ],
-      "tested": "2.35.1",
-      "title": {
-        "zh": "子代理可用任意模型",
-        "en": "Any model for subagents"
-      },
-      "description": {
-        "zh": "子代理可以用模型菜单里的任意模型，你在消息里点名时代理才会换。",
-        "en": "Subagents can use any model of the model menu; the agent switches only when you name one in your message."
-      }
-    },
-    {
-      "id": "review-agent",
-      "section": "agents",
-      "flags": [
-        "enable-review"
-      ],
-      "tested": "2.40.0",
-      "title": {
-        "zh": "代码审查（/review-agent）",
-        "en": "Code review (/review-agent)"
-      },
-      "description": {
-        "zh": "输入 /review-agent，让一个子代理只读地审查你的改动并列出问题。",
-        "en": "Type /review-agent to have a subagent review your changes without touching them and list the problems."
-      }
-    },
-    {
-      "id": "deep-agent",
-      "section": "agents",
-      "flags": [
-        "enable-deepagent"
-      ],
-      "tested": "2.40.0",
-      "title": {
-        "zh": "深度工作（/deepagent）",
-        "en": "Deep work (/deepagent)"
-      },
-      "description": {
-        "zh": "输入 /deepagent，让一个子代理把复杂问题查到底并反复验证，配额花得更多。",
-        "en": "Type /deepagent to have a subagent dig into a hard task and double-check its answer, at a higher quota cost."
       }
     },
     {
@@ -391,13 +375,29 @@
       }
     },
     {
+      "id": "agent-migration",
+      "section": "agents",
+      "flags": [
+        "enable-external-agent-migration"
+      ],
+      "tested": "2.42.0",
+      "title": {
+        "zh": "从其他编程代理迁移",
+        "en": "Import from other coding agents"
+      },
+      "description": {
+        "zh": "首页会提示把 Claude Code、OpenAI Codex、Cursor 里的规则、技能、MCP 服务器和最近 30 天的本地对话导入 Antigravity，设置里也多出「Import」页；只有点了「导入」才会动，钩子（hooks）不会自动执行。",
+        "en": "The home page offers to bring rules, skills, MCP servers and the local chats of the last 30 days from Claude Code, OpenAI Codex and Cursor into Antigravity, and the settings get an Import page; nothing moves until you click Import, and hooks are not run."
+      }
+    },
+    {
       "id": "input-drafts",
       "section": "conversations",
       "flags": [
         "enable-input-draft-persistence"
       ],
       "uiPatch": "inputDrafts",
-      "tested": "2.40.0",
+      "tested": "2.42.0",
       "title": {
         "zh": "保留未发送的草稿",
         "en": "Keep unsent drafts"
@@ -429,7 +429,7 @@
       "flags": [
         "enable-permissioned-github"
       ],
-      "tested": "2.40.0",
+      "tested": "2.42.0",
       "title": {
         "zh": "项目的 GitHub 权限",
         "en": "GitHub permissions per project"
@@ -528,7 +528,7 @@
       "flags": [
         "enable-marketplace-user-count"
       ],
-      "tested": "2.40.0",
+      "tested": "2.42.0",
       "title": {
         "zh": "插件使用人数",
         "en": "Plugin user counts"
@@ -536,6 +536,22 @@
       "description": {
         "zh": "插件市场的卡片上显示有多少人在用。",
         "en": "Plugin cards in the marketplace show how many people use them."
+      }
+    },
+    {
+      "id": "plugin-add-menu",
+      "section": "marketplace",
+      "flags": [
+        "enable-customizations-header-add-menu"
+      ],
+      "tested": "2.42.0",
+      "title": {
+        "zh": "插件页的「添加」菜单",
+        "en": "Add menu on the Plugins page"
+      },
+      "description": {
+        "zh": "插件页右上角多出「添加」菜单，可以直接添加插件或 MCP 服务器。",
+        "en": "The Plugins page gets an Add menu at the top right, to add a plugin or an MCP server directly."
       }
     },
     {
@@ -560,56 +576,6 @@
       "description": {
         "zh": "让代理派子代理操作这台 Mac 上的应用；打开后要重启两次，第一次用时按提示授予辅助功能和屏幕录制权限。",
         "en": "Lets the agent send a subagent to operate apps on this Mac; restart twice after turning it on, and give the Accessibility and Screen Recording permissions when asked."
-      }
-    },
-    {
-      "id": "computer-use-foreground",
-      "section": "computer",
-      "flags": [
-        "enable-agy-hub-cua-foreground"
-      ],
-      "requires": [
-        "enable-agy-hub-cua-macos"
-      ],
-      "tested": "2.35.2",
-      "riskLabel": {
-        "zh": "接管屏幕、鼠标和键盘",
-        "en": "takes over the screen, mouse and keyboard"
-      },
-      "risk": {
-        "zh": "子代理可以用你的鼠标、键盘和整个屏幕，每次接管前会先问你。",
-        "en": "The subagent can use your mouse, keyboard and whole screen; it asks you before each takeover."
-      },
-      "title": {
-        "zh": "电脑操作：接管屏幕",
-        "en": "Computer use: take over the screen"
-      },
-      "description": {
-        "zh": "让电脑操作还能用你的鼠标、键盘和整个屏幕，它工作时别碰电脑，一碰就会停。",
-        "en": "Lets computer use also work with your mouse, keyboard and whole screen; do not touch the Mac while it works, or it stops."
-      }
-    },
-    {
-      "id": "computer-use-shell",
-      "section": "computer",
-      "flags": [
-        "enable-agy-hub-cua-shell"
-      ],
-      "requires": [
-        "enable-agy-hub-cua-macos"
-      ],
-      "tested": null,
-      "risk": {
-        "zh": "子代理不经过主代理就能运行命令，打开的工作区里的文件可能被它改动。",
-        "en": "The subagent runs commands without the main agent, and it can change files in the open workspaces."
-      },
-      "title": {
-        "zh": "电脑操作：运行命令",
-        "en": "Computer use: run commands"
-      },
-      "description": {
-        "zh": "电脑操作子代理多出运行命令的工具，可以用应用的命令行模式、生成或转换文件，再到应用里核对；命令在 macOS 沙盒里运行，不能联网。",
-        "en": "The computer-use subagent gets a tool to run commands, so it can use an app's command-line mode or make and convert files and then check them in the app; the commands run in the macOS sandbox without network access."
       }
     },
     {
